@@ -11,7 +11,7 @@ Use [Patsnap IP](../../plugins/patsnap-ip/) as a working example. This guide cov
 | Repository and marketplace | [Repository README](../../README.md), [Claude catalog](../../.claude-plugin/marketplace.json), [Codex catalog](../../.agents/plugins/marketplace.json) | Installation, language editions, plugin index, shared support and maintenance links |
 | Installed plugin | [plugins/patsnap-ip](../../plugins/patsnap-ip) | Its own README, license, manifest files, MCP settings, listing images and skills |
 | One skill | [Novelty search](../../plugins/patsnap-ip/skills/ip-novelty-search/) | Trigger, workflow, individual agent metadata, references, scripts and report resources |
-| Release preparation | [OpenAI MCP profile](../../publishing/openai/mcp.json), [review examples](openai-review.example.json) | Check the service configuration and keep internal evidence outside the public repository. |
+| Release preparation | [MCP settings](fields.md), [review examples](openai-review.example.json) | Check the service configuration and keep internal evidence outside the public repository. |
 
 The [Claude pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist#readme-and-license) requires at least 40 words of README prose in the plugin folder, outside code blocks, plus a license file or license field. The repository README remains useful for readers who arrive on GitHub.
 
@@ -19,7 +19,7 @@ The [Claude pre-submission checklist](https://claude.com/docs/plugins/pre-submis
 
 1. Pick a stable directory, MCP service key and technical package name. Keep the existing identifiers for an upgrade. For another product, replace every product-specific example, policy link, author, icon, service URL and skill. Update the catalog source paths.
 2. Edit [plugin.json](../../plugins/patsnap-ip/plugin.json) first. Mirror its OpenAI interface in the [Codex adapter](../../plugins/patsnap-ip/.codex-plugin/plugin.json). Match the four corresponding links in the [Claude adapter](../../plugins/patsnap-ip/.claude-plugin/plugin.json). Use the [field reference](fields.md) for spelling and limits.
-3. Verify the OAuth metadata before editing the [OpenAI profile](../../publishing/openai/mcp.json). Keep its server key and endpoint aligned with [mcp.json](../../plugins/patsnap-ip/mcp.json) and [.mcp.json](../../plugins/patsnap-ip/.mcp.json). This example uses OAuth with dynamic client registration. Client registration, callback acceptance and sign-in still need a live test.
+3. Verify the OAuth metadata before preparing the upload copy. Match the server key and endpoint in [mcp.json](../../plugins/patsnap-ip/mcp.json) and [.mcp.json](../../plugins/patsnap-ip/.mcp.json). This example uses OAuth with dynamic client registration. Client registration, callback acceptance and sign-in still need a live test.
 4. Keep skill instructions in the relevant `SKILL.md`. Separate the trigger, inputs, confirmation points, tool calls, failure handling and expected output. Put detailed methods in `references/` and bundled resources in `assets/`. See [skill maintenance](../../SKILL_MAINTENANCE.md).
 5. Use the [plugin README](../../plugins/patsnap-ip/README.md) as the user-facing template. Describe access, credits, data sent to each service, local scripts, saved reports, limitations and support. Confirm all claims with the service owner.
 
@@ -45,7 +45,7 @@ The source configuration retains Patsnap attribution headers. Confirm their acce
 ### OpenAI
 
 1. Create an empty directory outside the checkout. From `plugins/patsnap-ip/`, copy `plugin.json`, `README.md`, `LICENSE`, `assets/` and `skills/`. Exclude skill evaluations and local caches.
-2. Copy the [OpenAI profile](../../publishing/openai/mcp.json) into that directory as `mcp.json`. Check the service key, URL and authentication details for your product.
+2. Copy [mcp.json](../../plugins/patsnap-ip/mcp.json) to the staging directory. In the copy only, remove `headers` and configure `extensions["com.openai"].auth` on the server entry. See the [OpenAI example](zh-CN.md#openai-上传包中的-mcp-示例).
 3. For upgrades, match the existing package name and MCP connection, update the version and verify the combined skill names.
 4. Compress the contents and inspect the ZIP. Both JSON files should be at its root.
 

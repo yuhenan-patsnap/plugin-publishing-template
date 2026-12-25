@@ -11,7 +11,7 @@ All plugin paths below start at [plugins/patsnap-ip/](../../plugins/patsnap-ip/)
 | Codex compatibility clients | [`.codex-plugin/plugin.json`](../../plugins/patsnap-ip/.codex-plugin/plugin.json) | Using the portable file’s nesting in the adapter |
 | Claude and compatibility clients | [`.mcp.json`](../../plugins/patsnap-ip/.mcp.json) as referenced by the manifest | Declaring a duplicate inline server or storing credentials in a setup example |
 | Generic portable MCP client | [`mcp.json`](../../plugins/patsnap-ip/mcp.json) | Adding vendor extensions rejected by the generic MCP schema |
-| OpenAI ZIP | [publishing/openai/mcp.json](../../publishing/openai/mcp.json) becomes the ZIP’s root `mcp.json` | Copying the generic file without OpenAI authentication settings |
+| OpenAI ZIP | Adapt a copy of [mcp.json](../../plugins/patsnap-ip/mcp.json) at the ZIP root. Remove `headers` and add the server authentication extension. | Copying the generic file without OpenAI authentication settings |
 
 When present, the OpenAI extension object supplies **all** OpenAI settings. The compatibility manifest provides a fallback only if that object is absent. For this template, keep the two interface objects identical. In the table, **I** means `extensions["com.openai"].interface` in the portable file and `interface` in the Codex adapter. Claude keys are top-level unless noted.
 
@@ -43,9 +43,9 @@ Read the actual server metadata. For this example the [protected resource](https
 
 | Setting | Location and value |
 | --- | --- |
-| Server name and URL | Use the same key and endpoint in all three MCP files. Verify that the service belongs to the publisher and the production domain is accessible. |
+| Server name and URL | Use the same key and endpoint in both source files and the ZIP copy. Verify that the service belongs to the publisher and the production domain is accessible. |
 | Transport | Set `mcpServers["patsnap-ip"].type` to `http` in the compatibility file and `streamable-http` in the portable file. |
-| Authentication | In the OpenAI profile, set `mcpServers["patsnap-ip"].extensions["com.openai"].auth.type` to `none` for fully anonymous tools, `oauth` for protected tools or `mixed` for a combination. |
+| Authentication | In the ZIP copy of `mcp.json`, set `mcpServers["patsnap-ip"].extensions["com.openai"].auth.type` to `none` for fully anonymous tools, `oauth` for protected tools or `mixed` for a combination. |
 | OAuth endpoints | For `oauth` and `mixed`, set `authorizationUrl`, `tokenUrl` and `client.mode` inside the same `auth` object. Use public HTTPS URLs. |
 | Registration | `dcr` adds `auth.registrationUrl`. `provided` adds `auth.client.clientId`. For `cimd`, keep only `mode` inside `client`. Confirm the chosen mode with the server owner. |
 | Tool definitions | Verify the live tool catalog, titles, descriptions, input types and constraints. Check `readOnlyHint`, `destructiveHint` and `openWorldHint` against real effects. Keep a rationale for review. |

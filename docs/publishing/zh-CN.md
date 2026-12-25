@@ -10,7 +10,7 @@
 | 复用到 R&D 等其他插件 | [目录与操作指南](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/docs/publishing/README.md) | 替换产品、标识、MCP、文案、权限和例子，保留本产品的技能。 |
 | 改图标、隐私政策或名称 | [OpenAI](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/plugin.json) · [Claude](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.claude-plugin/plugin.json) · [Codex](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.codex-plugin/plugin.json) | 逐字段核对大小写和加载优先级。 |
 | 为 Claude 准备目录 | [插件说明](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/README.md) · [连接配置](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.mcp.json) | GitHub 插件路径选择 `plugins/patsnap-ip`。分支栏单独填分支名，检查解析出的提交。 |
-| 为 OpenAI 生成 ZIP | [发布用 MCP](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/publishing/openai/mcp.json) | 按第 05 节准备单独的上传目录。 |
+| 为 OpenAI 生成 ZIP | [通用 MCP](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/mcp.json) | 按第 05 节准备单独的上传目录。 |
 | 准备后台验收 | [5 条正例和 3 条反例](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/docs/publishing/openai-review.example.json) | 主清单内含 8 条示例。送审前逐条实测，审核账号只填后台。 |
 
 **先分清三件事。** 描述能不能被平台读到取决于清单位置。账号能不能接通取决于服务端和 OAuth 实测。能不能送审还受平台身份、审核资料、条款与目录检查影响。
@@ -25,7 +25,6 @@ plugin-publishing-template/
 ├── .claude-plugin/marketplace.json         Claude 市场索引
 ├── .agents/plugins/marketplace.json        Codex 市场索引
 ├── docs/publishing/                        字段表、送审用例和外部样例
-├── publishing/openai/mcp.json              只供 OpenAI 打包使用
 └── plugins/patsnap-ip/                     Claude 提交路径、通用插件根
     ├── README.md / LICENSE                 随插件分发
     ├── plugin.json                         主清单、OpenAI 展示信息与初审用例
@@ -123,13 +122,13 @@ plugin-publishing-template/
 认证、测试和发布依据见 [OpenAI 提交流程](https://developers.openai.com/plugins/deploy/submission)、[OpenAI 最终校验](https://developers.openai.com/plugins/deploy/submission-errors#final-directory-submission)、[Claude 连接器检查](https://claude.com/docs/connectors/building/review-criteria)、[Claude 目录发布](https://claude.com/docs/directory/publish) 和 [Claude 插件提交](https://claude.com/docs/plugins/submit)。
 
 
-## 04　三份 MCP 配置怎么用
+## 04　MCP 源文件与上传副本
 
 | 文件 | 谁读取 | 需要维护什么 |
 | --- | --- | --- |
 | [plugins/patsnap-ip/.mcp.json](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.mcp.json) | Claude、部分兼容客户端 | `http`、同一服务名和 URL，保留 IP 现有来源标识。自定义请求头需确认平台实际放行情况，新产品不要盲目复制。 |
 | [plugins/patsnap-ip/mcp.json](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/mcp.json) | 通用 Agent Plugins 客户端 | `streamable-http`。沿用主分支的通用格式及来源标识。 |
-| [publishing/openai/mcp.json](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/publishing/openai/mcp.json) | 手动复制为 ZIP 顶层 `mcp.json` | 同一服务名和地址，带 OpenAI OAuth 声明。公开版去掉固定请求头，正式发布前确认服务不依赖这些头。 |
+| ZIP 顶层的 mcp.json（打包时生成） | OpenAI 上传校验 | 同一服务名和地址，带 OpenAI OAuth 声明。公开版去掉固定请求头，正式发布前确认服务不依赖这些头。 |
 
 **拆开的原因。** [Agent Plugins 1.0 的 MCP Schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json) 对流式 HTTP 项只允许 `type`、`url`、`headers`。[OpenAI](https://developers.openai.com/plugins/build/plugins#bundled-mcp-servers) 要求在该项增加 `extensions["com.openai"].auth`，公开提交还[不接受非空 headers](https://developers.openai.com/plugins/deploy/submission#authentication-limitations)。通用配置用通用 Schema 验证，OpenAI 成品按平台扩展要求检验。拿错校验器会把必要扩展报成未知字段。
 
@@ -143,7 +142,7 @@ IP 的三个 OAuth 地址来自[受保护资源元数据](https://connect.patsna
 在仓库外建一个空目录，准备 OpenAI 上传包。
 
 1. 从 plugins/patsnap-ip/ 复制 plugin.json、README.md、LICENSE、assets/ 和 skills/。排除 evals/、本地缓存和其他平台的清单。
-2. 将 publishing/openai/mcp.json 复制到上传目录顶层。核对服务键、地址、OAuth 配置、用例和图标路径。
+2. 将 plugins/patsnap-ip/mcp.json 复制到上传目录顶层。仅在副本中移除 headers，并按下方“OpenAI 上传包中的 MCP 示例”补充服务级 extensions["com.openai"].auth。核对服务键、地址、OAuth 配置、用例和图标路径。
 3. 压缩目录内的文件。解压确认两个 JSON 文件直接位于 ZIP 顶层。
 
 安装 Claude Code 后，可在仓库根目录单独检查 Claude 配置。
@@ -162,7 +161,7 @@ claude plugin validate . --strict
 | 1 | [主清单](https://github.com/patsnap/engineering-plugin/blob/ff13a07d4495c9247fc52e03c3e7491a680411d1/plugins/patsnap-rd/plugin.json) | 保留 `patsnap-rd-plugin`、原语言和其他客户端扩展。关键词原有 28 项，合并近义词后控制在 25 项内。 |
 | 2 | [Codex 兼容文件](https://github.com/patsnap/engineering-plugin/blob/ff13a07d4495c9247fc52e03c3e7491a680411d1/plugins/patsnap-rd/.codex-plugin/plugin.json) | 将本产品的长描述、四个链接、四个图标字段和示例同步到主清单。展示名可用 `Patsnap R&D`，副标题可用 `Engineering & cost analysis`。 |
 | 3 | `plugins/patsnap-rd/README.md` | 写清 5 个技能、DeepCost 上传的 BOM 与图纸、实际收费和确认点。不要照抄 IP 的技能清单或承诺全只读。 |
-| 4 | 三份 MCP 文件 | 服务名用 `patsnap-rd`，实际地址为 `https://connect.patsnap.com/cfbe24/logic-mcp`。换掉 IP 的地址并核对认证。 |
+| 4 | MCP 源文件与上传副本 | 服务名用 `patsnap-rd`，实际地址为 `https://connect.patsnap.com/cfbe24/logic-mcp`。换掉 IP 的地址并核对认证。 |
 | 5 | 打包与验收 | 从 plugins/patsnap-rd/ 复制发布文件，替换服务键、授权配置和测试用例，逐项核对实际结果。 |
 | 6 | 审核后台 | 先选择新条目或原条目，再检查发布身份、工具、演示、声明与测试，保留当前提交号和截图。 |
 
@@ -369,9 +368,9 @@ Novelty and FTO workflows can run bundled Python scripts for evidence checks, re
 }
 ```
 
-### OpenAI 专用 MCP
+### OpenAI 上传包中的 MCP 示例
 
-[publishing/openai/mcp.json](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/publishing/openai/mcp.json)
+以下示例仅供准备上传副本时参考。保留源码中的通用配置，按目标服务核对授权地址。
 
 ```json
 {
