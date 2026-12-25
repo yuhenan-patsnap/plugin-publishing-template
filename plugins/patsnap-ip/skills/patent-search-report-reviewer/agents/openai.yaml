@@ -1,0 +1,8 @@
+interface:
+  display_name: "Patent Search Report Reviewer"
+  short_description: "Check a search report against its sources and scope"
+  default_prompt: "Use $patent-search-report-reviewer to check the search strategy and citations in the report I provide."
+  brand_color: "#0066CC"
+
+policy:
+  allow_implicit_invocation: true

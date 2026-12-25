@@ -1,0 +1,4 @@
+interface:
+  display_name: "Patent Portfolio Analysis"
+  short_description: "Find patent coverage gaps and plan filing priorities"
+  default_prompt: "Use $ip-portfolio-analysis to compare our portfolio with selected competitors over the agreed period."
