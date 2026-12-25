@@ -1,0 +1,10 @@
+{
+  "name": "patsnap-ip-plugin",
+  "version": "1.0.3",
+  "description": "Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.",
+  "author": {
+    "name": "Patsnap"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
