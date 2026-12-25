@@ -1,6 +1,6 @@
 # File and field reference
 
-All plugin paths below start at [plugins/patsnap-ip/](../../plugins/patsnap-ip/). Use [the packaging guide](README.md) for commands and the [public examples](public-examples.md) to compare other layouts.
+All plugin paths below start at [plugins/patsnap-ip/](../../plugins/patsnap-ip/). Use [the packaging guide](README.md) for packaging steps and the [public examples](public-examples.md) to compare other layouts.
 
 ## Which file wins?
 
@@ -33,7 +33,7 @@ When present, the OpenAI extension object supplies **all** OpenAI settings. The 
 | Main icon | `I.logo` | `icon` | OpenAI and Codex use `./assets/logo.png`. Set Claude’s `icon` to `./.claude-plugin/icon.png`, relative to the plugin root. OpenAI requires a primary icon for submission. |
 | Additional icons | `I.composerIcon`, `I.logoDark`, `I.composerIconDark` | Check the Claude preview | Codex requires the composer icon. Dark variants are optional. Use square 512 px PNGs. OpenAI accepts square bitmaps from 48 to 4,096 px with a 5 MiB limit. |
 
-After replacing the main logo, run `cp assets/logo.png .claude-plugin/icon.png` from `plugins/patsnap-ip/`. The tests check that both images match and that the OpenAI ZIP excludes the Claude copy.
+After replacing the main logo, run `cp assets/logo.png .claude-plugin/icon.png` from `plugins/patsnap-ip/`. Check that both images match and that the OpenAI ZIP excludes the Claude copy.
 
 [OpenAI manifest precedence](https://developers.openai.com/plugins/build/plugins#add-openai-specific-metadata) · [Listing and image requirements](https://developers.openai.com/plugins/deploy/submission) · [OpenAI naming guidance](https://developers.openai.com/plugins/plugin-guidelines) · [Claude directory fields](https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields)
 
@@ -62,9 +62,9 @@ For a single MCP server, place `review` beside `interface` under `extensions["co
 | `review.test_cases.positive` | Exactly 5 | `description` (up to 4,000 characters), `prompt`, `tools_triggered` (tool names in one string), `expected_behavior` (observable result) |
 | `review.test_cases.negative` | Exactly 3 | `description` (explain why to avoid the call and how to respond), `prompt` |
 
-Each case may include `file_attachment_urls` (array) and `expected_output_url` (string). Use HTTPS links in this template. For multiple servers, declare cases per server in the MCP configuration and omit plugin-level cases. Skills-only plugins are exempt. This builder targets one server.
+Each case may include `file_attachment_urls` (array) and `expected_output_url` (string). Use HTTPS links in this template. For multiple servers, declare cases per server in the MCP configuration and omit plugin-level cases. Skills-only plugins are exempt. This example uses one server.
 
-OpenAI accepts partial drafts. The default template build checks the complete initial set. Imported cases are read-only in the dashboard. To revise them, update the package and upload it again. Omitting `test_cases` preserves saved cases. An empty object clears both lists. [OpenAI review fields](https://developers.openai.com/plugins/deploy/submission#configure-onboarding-review-and-publication)
+OpenAI accepts partial drafts. Check both lists before submitting. Imported cases are read-only in the dashboard. To revise them, update the package and upload it again. Omitting `test_cases` preserves saved cases. An empty object clears both lists. [OpenAI review fields](https://developers.openai.com/plugins/deploy/submission#configure-onboarding-review-and-publication)
 
 ## Skill files
 
