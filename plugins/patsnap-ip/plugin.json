@@ -1,0 +1,53 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "patsnap-ip-plugin",
+  "version": "1.0.3",
+  "description": "Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.",
+  "keywords": [
+    "Patsnap",
+    "intellectual property",
+    "patent search",
+    "patent analysis",
+    "literature search",
+    "prior art",
+    "novelty search",
+    "FTO",
+    "freedom to operate",
+    "claim chart",
+    "evidence of use",
+    "patent portfolio",
+    "competitive patent analysis",
+    "invention harvesting"
+  ],
+  "author": {
+    "name": "Patsnap"
+  },
+  "homepage": "https://open.patsnap.com/?from=github",
+  "repository": "https://github.com/yuhenan-patsnap/plugin-publishing-template",
+  "license": "Apache-2.0",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Patsnap IP",
+        "shortDescription": "Patent & literature research",
+        "longDescription": "Search patents and scientific literature by topic, publication number or Boolean query. Inspect claims and legal events, compare technical features with prior art and follow links to source records.\n\nUse the guided workflows for novelty and freedom-to-operate searches, competitor research, portfolio planning, invention harvesting, evidence of use and search report review. Check supporting passages and any gaps in coverage before drawing conclusions.\n\nSign in with a Patsnap account. Tool availability depends on your permissions and calls may use credits. Share only authorized material. Consult a qualified professional for legal advice.",
+        "developerName": "Patsnap",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://open.patsnap.com/?from=github",
+        "supportURL": "https://help.patsnap.com/hc/en-us",
+        "privacyPolicyURL": "https://www.patsnap.com/legal/privacy-policy/",
+        "termsOfServiceURL": "https://eureka.patsnap.com/terms-of-service/",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png",
+        "composerIcon": "./assets/logo.png",
+        "composerIconDark": "./assets/logo-dark.png",
+        "defaultPrompt": [
+          "Find US patent publications about folding bicycle hinges published before 2020.",
+          "Compare the features of a sliding hinge lock with the closest prior art.",
+          "Check the claim text and legal events for US6368227B1."
+        ]
+      }
+    }
+  }
+}

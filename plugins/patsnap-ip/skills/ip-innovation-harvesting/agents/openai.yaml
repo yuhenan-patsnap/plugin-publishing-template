@@ -1,0 +1,4 @@
+interface:
+  display_name: "Innovation Harvesting"
+  short_description: "Turn a technical problem into researchable invention ideas"
+  default_prompt: "Use $ip-innovation-harvesting to identify possible inventions and list experiments needed to check them."

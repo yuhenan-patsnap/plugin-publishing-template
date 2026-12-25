@@ -1,0 +1,4 @@
+interface:
+  display_name: "FTO Search"
+  short_description: "Screen patents for a product in selected jurisdictions"
+  default_prompt: "Use $ip-fto-search to confirm my product scope and target countries before screening patent claims."

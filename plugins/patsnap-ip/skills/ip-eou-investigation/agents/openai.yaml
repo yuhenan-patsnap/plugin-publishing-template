@@ -1,0 +1,4 @@
+interface:
+  display_name: "EOU Investigation"
+  short_description: "Map patent claim features to public product evidence"
+  default_prompt: "Use $ip-eou-investigation to map claim features to public evidence for the product models I provide."

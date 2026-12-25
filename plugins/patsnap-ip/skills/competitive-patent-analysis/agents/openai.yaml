@@ -1,0 +1,4 @@
+interface:
+  display_name: "Competitive Patent Analysis"
+  short_description: "Compare a company’s patent families and research focus"
+  default_prompt: "Use $competitive-patent-analysis to compare Toyota’s recent battery patent families and cite representative patents."

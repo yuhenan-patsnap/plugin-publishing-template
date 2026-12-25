@@ -1,0 +1,8 @@
+interface:
+  display_name: "Novelty Search"
+  short_description: "Compare invention features with cited prior art"
+  default_prompt: "Use $ip-novelty-search to compare a sliding bicycle hinge lock with prior art published before 2020."
+  brand_color: "#0066CC"
+
+policy:
+  allow_implicit_invocation: true
