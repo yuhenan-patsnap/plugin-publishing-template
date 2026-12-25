@@ -1,0 +1,35 @@
+{
+  "name": "patsnap-ip-plugin",
+  "icon": "./assets/logo.png",
+  "displayName": "Patsnap IP Plugin",
+  "version": "1.0.3",
+  "description": "Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.",
+  "keywords": [
+    "Patsnap",
+    "intellectual property",
+    "patent search",
+    "patent analysis",
+    "literature search",
+    "prior art",
+    "novelty search",
+    "FTO",
+    "freedom to operate",
+    "claim chart",
+    "evidence of use",
+    "patent portfolio",
+    "competitive patent analysis",
+    "invention harvesting"
+  ],
+  "author": {
+    "name": "Patsnap"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "homepage": "https://open.patsnap.com/?from=github",
+  "documentationUrl": "https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/README.md",
+  "supportUrl": "https://help.patsnap.com/hc/en-us",
+  "privacyPolicyUrl": "https://www.patsnap.com/legal/privacy-policy/",
+  "termsOfServiceUrl": "https://eureka.patsnap.com/terms-of-service/",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/yuhenan-patsnap/plugin-publishing-template"
+}
