@@ -53,6 +53,19 @@ Read the actual server metadata. For this example the [protected resource](https
 
 [OpenAI authentication](https://developers.openai.com/plugins/deploy/submission#configure-authentication-for-submission) · [Claude connector review](https://claude.com/docs/connectors/building/review-criteria)
 
+## OpenAI MCP review cases
+
+For a single MCP server, place `review` beside `interface` under `extensions["com.openai"]` in the plugin root [plugin.json](../../plugins/patsnap-ip/plugin.json). Each array item is one case.
+
+| List | First review | Required string fields |
+| --- | --- | --- |
+| `review.test_cases.positive` | Exactly 5 | `description` (up to 4,000 characters), `prompt`, `tools_triggered` (tool names in one string), `expected_behavior` (observable result) |
+| `review.test_cases.negative` | Exactly 3 | `description` (explain why to avoid the call and how to respond), `prompt` |
+
+Each case may include `file_attachment_urls` (array) and `expected_output_url` (string). Use HTTPS links in this template. For multiple servers, declare cases per server in the MCP configuration and omit plugin-level cases. Skills-only plugins are exempt. This builder targets one server.
+
+OpenAI accepts partial drafts. The default template build checks the complete initial set. Imported cases are read-only in the dashboard. To revise them, update the package and upload it again. Omitting `test_cases` preserves saved cases. An empty object clears both lists. [OpenAI review fields](https://developers.openai.com/plugins/deploy/submission#configure-onboarding-review-and-publication)
+
 ## Skill files
 
 1. Use one folder per workflow in `skills/`. In UTF-8 `SKILL.md`, put `name` and `description` in YAML frontmatter followed by a nonempty body. Keep the name equal to the folder name. OpenAI limits the description to 1,024 characters and the complete `package-name:skill-name` to 64 characters, including the colon.
@@ -66,6 +79,7 @@ Read the actual server metadata. For this example the [protected resource](https
 
 | Symptom | First check | How to verify |
 | --- | --- | --- |
+| Incomplete review information | Check both arrays in the ZIP-root manifest and the selected MCP draft. | Verify five positive and three negative cases for initial review. Complete other requested review details separately. |
 | App icon required | Inspect the portable `I.logo` in the generated ZIP. | Match the exact filename and dimensions. Check the portal preview. |
 | Legal links appear blank | Check which manifest won and the spelling of `URL` versus `Url`. | Verify the selected version, branch, commit and preview after revalidation. |
 | MCP authentication settings missing | Inspect the server-level extension in the built archive. | Compare against discovery metadata, then test sign-in in the client. |

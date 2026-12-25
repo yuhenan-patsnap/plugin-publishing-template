@@ -113,6 +113,38 @@ def check_listing(plugin, root, claude):
     icon(plugin, claude["icon"])
 
 
+def check_review(review):
+    # This single-MCP profile targets initial review. Draft uploads may be partial.
+    require(isinstance(review, dict) and set(review) == {"test_cases"},
+            "This template allows only review.test_cases. Keep reviewer access details in the dashboard.")
+    groups = review["test_cases"]
+    require(isinstance(groups, dict) and set(groups) == {"positive", "negative"},
+            "Expected review.test_cases with positive and negative lists")
+    common = ("description", "prompt")
+    extra = ("tools_triggered", "expected_behavior")
+    allowed = {*common, *extra, "file_attachment_urls", "expected_output_url"}
+    for group, size in (("positive", 5), ("negative", 3)):
+        items = groups[group]
+        require(isinstance(items, list) and len(items) == size,
+                f"Initial MCP review requires exactly {size} {group} cases")
+        for index, item in enumerate(items):
+            path = f"review.test_cases.{group}[{index}]"
+            require(isinstance(item, dict) and set(item) <= allowed, f"Check fields at {path}")
+            for key in common + extra:
+                if group == "negative" and key in extra and key not in item:
+                    continue
+                value = item.get(key)
+                require(isinstance(value, str) and value.strip(), f"Expected text at {path}.{key}")
+            if group == "positive":
+                require(len(item["description"]) <= 4000, f"{path}.description exceeds 4000 characters")
+            attachments = item.get("file_attachment_urls", [])
+            require(isinstance(attachments, list), f"Expected a list at {path}.file_attachment_urls")
+            for url in attachments:
+                https(url, f"{path}.file_attachment_urls")
+            if "expected_output_url" in item:
+                https(item["expected_output_url"], f"{path}.expected_output_url")
+
+
 def public_mcp(plugin, root, profile):
     portable = load(plugin / "mcp.json")
     require(portable["$schema"] == SCHEMA + "mcp.schema.json", "Check mcp.json schema")
@@ -207,9 +239,14 @@ def build(plugin, package_name=None, version=None, profile=PROFILE):
     require(len(ver) <= 64 and re.fullmatch(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", ver),
             "This template uses numeric major.minor.patch versions")
     count = check_skills(plugin, name)
-    require(set(root["extensions"][OA]) == {"interface"},
+    settings = root["extensions"][OA]
+    require(set(settings) <= {"interface", "review"},
             "Check additional OpenAI settings before expanding this profile")
+    # An existing listing keeps its own cases when review is omitted.
     root["extensions"] = {OA: {"interface": ui}}
+    if package_name is None:
+        check_review(settings.get("review"))
+        root["extensions"][OA]["review"] = settings["review"]
     files = {"plugin.json": data(root), "mcp.json": data(mcp)}
     icons = {ui[k][2:] for k in ("logo", "composerIcon", "logoDark", "composerIconDark") if k in ui}
     for path in sorted(plugin.rglob("*")):
@@ -244,7 +281,7 @@ if __name__ == "__main__":
     parser.add_argument("--plugin", type=Path, default=Path("plugins/patsnap-ip"))
     parser.add_argument("--profile", type=Path, default=PROFILE, help="OpenAI MCP configuration")
     parser.add_argument("--output", type=Path, help="Output directory outside the plugin. Omit for checks only.")
-    parser.add_argument("--package-name", help="Existing OpenAI listing ID, together with --version")
+    parser.add_argument("--package-name", help="Existing OpenAI listing ID. Use with --version to omit review cases.")
     parser.add_argument("--version", help="Numeric version for the existing listing")
     args = parser.parse_args()
     try:
@@ -257,6 +294,8 @@ if __name__ == "__main__":
             require(not target.is_symlink(), "Refusing to write to a symlink")
             target.write_bytes(payload)
             print(target)
-        print(f"Local checks passed for {count} skills. No upload or service call was made.")
+        review_status = ("5 positive and 3 negative review cases included" if args.package_name is None
+                         else "Review cases omitted for the existing listing")
+        print(f"Local checks passed for {count} skills. {review_status}. No upload or service call was made.")
     except (KeyError, TypeError, AttributeError, OSError, ValueError, yaml.YAMLError) as exc:
         sys.exit(f"Check failed — {exc}")

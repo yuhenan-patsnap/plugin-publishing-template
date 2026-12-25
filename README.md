@@ -15,7 +15,7 @@
 | 配置 OpenAI | [主清单](plugins/patsnap-ip/plugin.json) · [发布用 MCP](publishing/openai/mcp.json) · [Codex 兼容清单](plugins/patsnap-ip/.codex-plugin/plugin.json) | 主清单中的 OpenAI 扩展整体生效，兼容清单不会补齐缺项。 |
 | 创建技能 | [SKILL.md](plugins/patsnap-ip/skills/ip-novelty-search/SKILL.md) · [技能展示](plugins/patsnap-ip/skills/ip-novelty-search/agents/openai.yaml) | 保留输入、确认点、工具调用、失败处理与交付物。 |
 | 生成 OpenAI 上传包 | [打包脚本](tools/package_plugin.py) · [测试](tools/test_package_plugin.py) | 只上传脚本生成的 ZIP。整仓和直接压缩的插件目录都含其他平台配置。 |
-| 准备审核 | [测试用例示例](docs/publishing/openai-review.example.json) · [字段表](docs/publishing/fields.md) | 用例是待验证的示例，账号、凭证和内部审核证据不要提交到公开仓库。 |
+| 准备审核 | [测试用例示例](docs/publishing/openai-review.example.json) · [字段表](docs/publishing/fields.md) | 首次审核包带 5 条正向、3 条负向示例。到主清单的 `extensions["com.openai"].review.test_cases` 修改内容，送审前须验证实际行为。 |
 
 ## 本地试跑
 
@@ -30,6 +30,8 @@ python tools/package_plugin.py --output ../plugin-build
 claude plugin validate plugins/patsnap-ip --strict
 claude plugin validate . --strict
 ```
+
+默认打包会核对初审用例数量与字段。指定 `--package-name` 和 `--version` 为已有条目生成升级包时，脚本省略 `review`，保留后台原有用例。只把审核账号和登录说明填入平台的审核后台。
 
 本地检查覆盖单服务 OAuth 动态注册配置、目录字段、资源引用、技能与打包。不自动上传、送审或调用线上工具。复用时替换发布者、域名、技术名称、服务端点、授权方式、图标与业务用例，确认数据披露和签约主体。升级旧条目先检查技术包名、版本和原 MCP 连接。
 

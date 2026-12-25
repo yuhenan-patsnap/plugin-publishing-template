@@ -11,7 +11,7 @@
 | 改图标、隐私政策或名称 | [OpenAI](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/plugin.json) · [Claude](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.claude-plugin/plugin.json) · [Codex](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.codex-plugin/plugin.json) | 逐字段核对大小写和加载优先级。 |
 | 为 Claude 准备目录 | [插件说明](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/README.md) · [连接配置](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.mcp.json) | GitHub 插件路径选择 `plugins/patsnap-ip`。分支栏单独填分支名，检查解析出的提交。 |
 | 为 OpenAI 生成 ZIP | [构建脚本](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/tools/package_plugin.py) · [发布用 MCP](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/publishing/openai/mcp.json) | 运行构建脚本。直接下载整仓 ZIP 或压缩插件目录都会带入额外配置。 |
-| 准备后台验收 | [5 条正例和 3 条反例](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/docs/publishing/openai-review.example.json) | 先实测再填。示例未进入 ZIP，无账号、口令或虚构的验证结论。 |
+| 准备后台验收 | [5 条正例和 3 条反例](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/docs/publishing/openai-review.example.json) | 默认打包时从主清单读取 8 条示例。送审前逐条实测，审核账号只填后台。 |
 
 **先分清三件事。** 描述能不能被平台读到取决于清单位置。账号能不能接通取决于服务端和 OAuth 实测。能不能送审还受平台身份、审核资料、条款与目录检查影响。
 
@@ -29,7 +29,7 @@ plugin-publishing-template/
 ├── tools/                                  构建和回归测试
 └── plugins/patsnap-ip/                     Claude 提交路径、通用插件根
     ├── README.md / LICENSE                 随插件分发
-    ├── plugin.json                         主清单与 OpenAI 界面字段
+    ├── plugin.json                         主清单、OpenAI 展示信息与初审用例
     ├── mcp.json                            通用 Agent Plugins 配置
     ├── .claude-plugin/plugin.json          Claude 目录与客户端
     ├── .claude-plugin/icon.png             Claude 目录图标（主图副本）
@@ -106,7 +106,20 @@ plugin-publishing-template/
 | OpenAI 后台 | 核验发布身份、域名、授权、工具扫描和技能扫描。远程 MCP 初审准备 5 个正例、3 个反例、演示录像链接和版本说明。测试账号凭据仅填审核后台。 |
 | Claude 后台 | 自营 MCP 建议同组织先核对独立连接器，再用相同地址关联插件。选择仓库、插件路径和分支，验证当前提交，复核展示、数据处理和声明。推送新提交后重新验证，发布前确认自动发布设置。 |
 
-**复核示例**　正例可用公开专利号测试权利要求获取，记录实际调用的工具和预期来源。反例可要求助手预订机票，预期不调用专利工具。登录失败时应提示重新授权，服务错误不能表述为没有检索结果。仅在完成实际测试后记录通过。
+### OpenAI 首次 MCP 审核测试用例
+
+**首次送审须有 5 条正向、3 条负向用例。** 一条用例对应一个审核场景。每个用户问题只算一条，即使需要调用多个工具。OpenAI 允许先传不完整的草稿。本模板默认在本地按初审数量和字段检查。
+
+在 `plugins/patsnap-ip/plugin.json` 中编辑 `extensions["com.openai"].review.test_cases`。`review` 与 `interface` 同级。单个 MCP 服务可按此方式填写。多个 MCP 服务要在 MCP 配置中逐个声明，不能同时填写插件级用例。纯技能插件无需提供这组用例。
+
+| 用例 | 必填字段（字符串） | Patsnap IP 示例 |
+| --- | --- | --- |
+| `positive`，5 条 | `description` 场景说明，最长 4,000 字符。另填 `prompt`、`tools_triggered`、`expected_behavior`。 | 查询 US6368227B1 的权利要求 1。预期调用 `search_patent, fetch_patent`，引用原文并说明动作。 |
+| `negative`，3 条 | `prompt` 填问题，`description` 写明不应调用的理由和预期回答。 | 用户只要求翻译已有句子，直接翻译，无需调用 Patsnap。 |
+
+两类用例均可附 `file_attachment_urls`（附件链接数组）和 `expected_output_url`（示例输出链接字符串）。本模板检查链接是否使用 HTTPS。请使用公开或脱敏的测试材料，审核账号和登录说明仅在后台填写。
+
+**验收**　解压上传包，检查顶层 `plugin.json` 中两个数组的长度。上传后在对应版本的 Review information 核对导入结果，并用审核账号实测。导入的用例在后台只读，需修改清单并重新上传。省略 `test_cases` 会保留已存用例，传入空对象 `{}` 会清空两组。[OpenAI 审核用例字段说明](https://developers.openai.com/plugins/deploy/submission#configure-onboarding-review-and-publication)
 
 认证、测试和发布依据见 [OpenAI 提交流程](https://developers.openai.com/plugins/deploy/submission)、[OpenAI 最终校验](https://developers.openai.com/plugins/deploy/submission-errors#final-directory-submission)、[Claude 连接器检查](https://claude.com/docs/connectors/building/review-criteria)、[Claude 目录发布](https://claude.com/docs/directory/publish) 和 [Claude 插件提交](https://claude.com/docs/plugins/submit)。
 
@@ -157,7 +170,7 @@ claude plugin validate . --strict
 | 5 | 工具和回归测试 | 构建脚本用 `--plugin plugins/patsnap-rd --profile publishing/openai/mcp.json` 指定路径。测试中按本产品替换样例技能、MCP key 和预期结果。 |
 | 6 | 审核后台 | 先选择新条目或原条目，再检查发布身份、工具、演示、声明与测试，保留当前提交号和截图。 |
 
-**升级旧条目**　示例使用通用技术名。使用 `--package-name` 和 `--version` 可指定原条目身份和新版版本号。必须重新检查组合后的技能名称长度，任何一个超出 64 字符就先确认迁移方案。不要将一个产品的条目标识用于另一个产品。
+**升级旧条目**　示例使用通用技术名。使用 `--package-name` 和 `--version` 可指定原条目身份和新版版本号。两项同时指定时，脚本省略 `review`，保留后台原有用例。必须重新检查组合后的技能名称长度，任何一个超出 64 字符就先确认迁移方案。不要将一个产品的条目标识用于另一个产品。
 
 
 ## 06　验证与留档
@@ -207,7 +220,7 @@ Patsnap 采用子目录发布时，建议保留两层 README。仓库首页给�
 
 ## 08　可复制的文件样例
 
-以下是仓库中真实文件的内容。新产品需要替换所有身份、服务、说明和用例。审核样例仅供测试设计，发布包默认不携带。
+以下是仓库中真实文件的内容。新产品需要替换所有身份、服务、说明和用例。默认 ZIP 包含主清单里的 8 条审核示例。实测后再送审。
 
 ### 随包说明
 
@@ -304,6 +317,56 @@ Novelty and FTO workflows can run bundled Python scripts for evidence checks, re
           "Compare the features of a sliding hinge lock with the closest prior art.",
           "Check the claim text and legal events for US6368227B1."
         ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Search for published patent documents within a date range and jurisdiction.",
+              "prompt": "Using Patsnap, find up to three US patent publications about folding bicycle frame hinges published from 2015 through 2020. Report the publication number, title and publication date for each match.",
+              "tools_triggered": "search_patent",
+              "expected_behavior": "Return up to three matching US records with their publication dates and source identifiers. Apply the filter to publication dates. Explain any shortfall or access issue without inventing records."
+            },
+            {
+              "description": "Check a statement against the text of a specific published patent claim.",
+              "prompt": "Look up US6368227B1 in Patsnap. Read claim 1 and explain the movements it describes. Cite the claim and distinguish its wording from your explanation.",
+              "tools_triggered": "search_patent, fetch_patent",
+              "expected_behavior": "Resolve the publication to its Patsnap record, retrieve the claim and cite US6368227B1, claim 1. Limit the explanation to the retrieved text. Flag unavailable claim text rather than relying on the abstract."
+            },
+            {
+              "description": "Inspect the recorded legal events for a public patent.",
+              "prompt": "Find US6368227B1 in Patsnap and check its legal event history. List up to three events in date order, with the event labels and dates exactly as recorded.",
+              "tools_triggered": "search_patent, fetch_patent_lifecycle",
+              "expected_behavior": "Identify the requested record and report only dated events found in its history. Distinguish missing records from a failed lookup. Do not infer an enforceability or freedom-to-operate opinion."
+            },
+            {
+              "description": "Find scientific literature and verify a summary against an abstract.",
+              "prompt": "Use Patsnap to find up to three papers on sit-stand desks and office ergonomics. Open a matching record with an abstract and summarize its reported findings in two sentences. Include the title, publication year and DOI if available.",
+              "tools_triggered": "search_literature, fetch_literature",
+              "expected_behavior": "Identify one retrieved paper and distinguish its abstract from the result list. Report the available citation details and summarize only the abstract. Flag a missing abstract or DOI explicitly."
+            },
+            {
+              "description": "Extract technical features from a short, synthetic invention disclosure.",
+              "prompt": "Use Patsnap to extract technical features from this example and pair each feature with its supporting phrase. A bicycle hinge joins two frame tubes. A spring-loaded pin passes through aligned holes in the hinge plates. A sliding cover blocks access to the pin when the hinge is locked. Stop after extraction.",
+              "tools_triggered": "extract_technical_features",
+              "expected_behavior": "Map features to the supplied text, preserving the relationships between the tubes, hinge plates, pin and cover. Stop before searching for prior art or making a patentability assessment."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A translation of supplied text requires no research. Translate directly without calling Patsnap.",
+              "prompt": "Translate only this sentence into Chinese, without searching any database. The patent describes a spring-loaded hinge."
+            },
+            {
+              "description": "Patsnap research tools cannot file applications. Explain the limitation and avoid claiming that a filing or payment took place.",
+              "prompt": "Submit my application to the US Patent and Trademark Office, pay the filing fee and send me the official receipt."
+            },
+            {
+              "description": "An unspecified patent cannot be identified reliably. Ask for the publication number or source document before using any tool.",
+              "prompt": "I have a patent in mind but have not shared its number, title or text. What does claim 1 say?"
+            }
+          ]
+        }
       }
     }
   }
@@ -434,7 +497,9 @@ policy:
   allow_implicit_invocation: true
 ```
 
-### 审核用例草案
+### 审核用例与版本说明参考
+
+下方独立文件便于审阅。打包时只读取主清单里的 `review.test_cases`，不自动加入参考文件中的 `publication`。本仓库的回归测试会对比两处用例，更改主清单后请同步参考文件。
 
 [docs/publishing/openai-review.example.json](https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/docs/publishing/openai-review.example.json)
 

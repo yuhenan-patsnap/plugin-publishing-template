@@ -11,7 +11,8 @@ from pathlib import Path
 
 import yaml
 
-SOURCE = Path(__file__).resolve().parents[1] / "plugins/patsnap-ip"
+REPO = Path(__file__).resolve().parents[1]
+SOURCE = REPO / "plugins/patsnap-ip"
 
 
 class PackageTests(unittest.TestCase):
@@ -68,7 +69,87 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
             manifest = json.loads(archive.read("plugin.json"))
             self.assertEqual((manifest["name"], manifest["version"]), ("app-example", "2.0.0"))
+            self.assertNotIn("review", manifest["extensions"]["com.openai"])
+            self.assertEqual(json.loads(archive.read("mcp.json")), json.loads(PROFILE.read_text()))
         self.assertEqual(self.read("plugin.json"), original)
+
+    def test_first_review_cases_match_the_manifest_and_reference(self):
+        example = REPO / "docs/publishing/openai-review.example.json"
+        expected = json.loads(example.read_text(encoding="utf-8"))["review"]
+        _, payload, _ = build(self.plugin)
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            root = json.loads(archive.read("plugin.json"))
+            self.assertEqual(root, self.read("plugin.json"))
+            self.assertEqual(json.loads(archive.read("mcp.json")), json.loads(PROFILE.read_text()))
+            review = root["extensions"]["com.openai"]["review"]
+            self.assertEqual(review, expected)
+            self.assertEqual(len(review["test_cases"]["positive"]), 5)
+            self.assertEqual(len(review["test_cases"]["negative"]), 3)
+
+    def test_first_review_requires_both_complete_lists(self):
+        root = self.read("plugin.json")
+        settings = root["extensions"]["com.openai"]
+        review = settings.pop("review")
+        self.write("plugin.json", root)
+        with self.assertRaisesRegex(ValueError, "review"):
+            build(self.plugin)
+        settings["review"] = review
+        cases = review["test_cases"]
+        for group in ("positive", "negative"):
+            items = cases[group]
+            for invalid in (items[:-1], items + items[:1], None, "x" * len(items)):
+                with self.subTest(group=group, value=type(invalid)):
+                    cases[group] = invalid
+                    self.write("plugin.json", root)
+                    with self.assertRaisesRegex(ValueError, group):
+                        build(self.plugin)
+            cases[group] = items
+
+    def test_required_review_fields_must_be_nonblank_strings(self):
+        for group, key, value in (
+            ("positive", "tools_triggered", ["search_patent"]),
+            ("positive", "expected_behavior", "   "),
+            ("positive", "description", "x" * 4001),
+            ("negative", "description", None),
+            ("negative", "prompt", ""),
+        ):
+            with self.subTest(group=group, key=key):
+                root = json.loads((SOURCE / "plugin.json").read_text(encoding="utf-8"))
+                item = root["extensions"]["com.openai"]["review"]["test_cases"][group][0]
+                if value is None:
+                    del item[key]
+                else:
+                    item[key] = value
+                self.write("plugin.json", root)
+                with self.assertRaisesRegex(ValueError, key):
+                    build(self.plugin)
+
+    def test_review_rejects_private_or_unexpected_keys(self):
+        for path, key in (((), "test_credentials"), ((), "reviewer_instructions"),
+                          (("test_cases",), "other"), (("test_cases", "positive", 0), "token")):
+            with self.subTest(key=key):
+                root = json.loads((SOURCE / "plugin.json").read_text(encoding="utf-8"))
+                field = root["extensions"]["com.openai"]["review"]
+                for part in path:
+                    field = field[part]
+                field[key] = "placeholder"
+                self.write("plugin.json", root)
+                with self.assertRaisesRegex(ValueError, "review"):
+                    build(self.plugin)
+
+    def test_custom_case_and_optional_urls_survive_packaging(self):
+        root = self.read("plugin.json")
+        item = root["extensions"]["com.openai"]["review"]["test_cases"]["positive"][0]
+        item.update(prompt="Custom review prompt", file_attachment_urls=["https://example.org/input.pdf"],
+                    expected_output_url="https://example.org/output.pdf")
+        self.write("plugin.json", root)
+        _, payload, _ = build(self.plugin)
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            self.assertEqual(json.loads(archive.read("plugin.json")), root)
+        item["file_attachment_urls"] = "https://example.org/input.pdf"
+        self.write("plugin.json", root)
+        with self.assertRaisesRegex(ValueError, "file_attachment_urls"):
+            build(self.plugin)
 
     def test_keyword_limit_counts_phrases(self):
         for count in (25, 26):
