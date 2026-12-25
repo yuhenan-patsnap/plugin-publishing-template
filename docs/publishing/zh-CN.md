@@ -32,10 +32,11 @@ plugin-publishing-template/
     ├── plugin.json                         主清单与 OpenAI 界面字段
     ├── mcp.json                            通用 Agent Plugins 配置
     ├── .claude-plugin/plugin.json          Claude 目录与客户端
+    ├── .claude-plugin/icon.png             Claude 目录图标（主图副本）
     ├── .codex-plugin/plugin.json           Codex 兼容清单
     ├── .mcp.json                           兼容客户端的 MCP 配置
     ├── .codebuddy-plugin/ .qwenwork-plugin/  其他客户端
-    ├── assets/                             插件图标
+    ├── assets/                             OpenAI、Codex 等使用的主图和深色图
     └── skills/<slug>/
         ├── SKILL.md                        名称、触发条件、步骤、确认点、输出
         ├── agents/openai.yaml              技能展示、可选图标、默认提示
@@ -81,8 +82,10 @@ plugin-publishing-template/
 | 示例和能力 | `I.defaultPrompt`、`I.capabilities` | README 示例 | 提示可选，最多 3 条，各不超过 128 字符，单行、互异、无应用 @ 提及。能力标签最多 20 项，每项最多 120 字符。Codex 格式要求能力数组，无标签用 `[]`。 |
 | 官网和支持 | `I.websiteURL`、`I.supportURL` | `homepage`、`supportUrl` | 含远程 MCP 时，OpenAI 送审要求这两项和下列两项。每条 HTTPS 链接最多 1,024 字符，公开可访问，发布者信息相符。 |
 | 隐私和条款 | `I.privacyPolicyURL`、`I.termsOfServiceURL` | `privacyPolicyUrl`、`termsOfServiceUrl` | Claude 建议明确填写。确认政策覆盖实际服务和数据用途，另用 `documentationUrl` 链到正确语言的使用指南，避免平台从其他链接推断。 |
-| 目录主图 | `I.logo`、`I.composerIcon` | `icon` | OpenAI 送审前须有主图，Codex 格式两项均必需。Claude 建议显式声明。模板共用 `./assets/logo.png`，仅把图片放进包内无法代替引用。 |
+| 目录主图 | `I.logo`、`I.composerIcon` | `icon` | OpenAI 送审前须有主图，Codex 格式两项均必需。本模板的 OpenAI 和 Codex 使用 `./assets/logo.png`，Claude 的 `icon` 使用 `./.claude-plugin/icon.png`。两个路径都从插件根目录计算。 |
 | 深色图 | `I.logoDark`、`I.composerIconDark` | 无对应要求 | 可选。建议使用方形 PNG，边长 512 像素。OpenAI 要求位图边长 48 至 4,096 像素，单张不超过 5 MiB。 |
+
+**更换主图**　在 `plugins/patsnap-ip/` 下替换 `assets/logo.png`，执行 `cp assets/logo.png .claude-plugin/icon.png` 同步副本。使用 Claude 推荐路径可避免 `ICON_PLACED_ELSEWHERE` 提示。OpenAI ZIP 只包含 OpenAI 引用的图标。
 
 字段依据见 [OpenAI 送审字段与图标](https://developers.openai.com/plugins/deploy/submission#listing-metadata) 和 [Claude 目录专用字段](https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields)。Claude Code 运行时忽略目录专用字段。低于 2.1.281 的验证器可能提示未知字段，先核对版本再决定是否修改。
 
@@ -343,7 +346,7 @@ Novelty and FTO workflows can run bundled Python scripts for evidence checks, re
 ```json
 {
   "name": "patsnap-ip-plugin",
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "displayName": "Patsnap IP Plugin",
   "version": "1.0.3",
   "description": "Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.",

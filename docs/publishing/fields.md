@@ -30,8 +30,10 @@ When present, the OpenAI extension object supplies **all** OpenAI settings. The 
 | Product and docs | `I.websiteURL` | `homepage`, `documentationUrl` | Choose the correct language and product. Link to public user instructions. |
 | Customer help | `I.supportURL` | `supportUrl` | Check that users can reach support without repository access. |
 | Legal | `I.privacyPolicyURL`, `I.termsOfServiceURL` | `privacyPolicyUrl`, `termsOfServiceUrl` | Use the exact capitalization. OpenAI MCP review requires all four listing URLs, each HTTPS and up to 1,024 characters. Confirm policy coverage with the owner. |
-| Main icon | `I.logo` | `icon` | Include the actual file and refer to it as `./assets/logo.png`. A primary icon is required before OpenAI submission. |
+| Main icon | `I.logo` | `icon` | OpenAI and Codex use `./assets/logo.png`. Set Claude’s `icon` to `./.claude-plugin/icon.png`, relative to the plugin root. OpenAI requires a primary icon for submission. |
 | Additional icons | `I.composerIcon`, `I.logoDark`, `I.composerIconDark` | Check the Claude preview | Codex requires the composer icon. Dark variants are optional. Use square 512 px PNGs. OpenAI accepts square bitmaps from 48 to 4,096 px with a 5 MiB limit. |
+
+After replacing the main logo, run `cp assets/logo.png .claude-plugin/icon.png` from `plugins/patsnap-ip/`. The tests check that both images match and that the OpenAI ZIP excludes the Claude copy.
 
 [OpenAI manifest precedence](https://developers.openai.com/plugins/build/plugins#add-openai-specific-metadata) · [Listing and image requirements](https://developers.openai.com/plugins/deploy/submission) · [OpenAI naming guidance](https://developers.openai.com/plugins/plugin-guidelines) · [Claude directory fields](https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields)
 

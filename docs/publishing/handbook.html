@@ -59,10 +59,11 @@
     ├── plugin.json                         主清单与 OpenAI 界面字段
     ├── mcp.json                            通用 Agent Plugins 配置
     ├── .claude-plugin/plugin.json          Claude 目录与客户端
+    ├── .claude-plugin/icon.png             Claude 目录图标（主图副本）
     ├── .codex-plugin/plugin.json           Codex 兼容清单
     ├── .mcp.json                           兼容客户端的 MCP 配置
     ├── .codebuddy-plugin/ .qwenwork-plugin/  其他客户端
-    ├── assets/                             插件图标
+    ├── assets/                             OpenAI、Codex 等使用的主图和深色图
     └── skills/&lt;slug&gt;/
         ├── SKILL.md                        名称、触发条件、步骤、确认点、输出
         ├── agents/openai.yaml              技能展示、可选图标、默认提示
@@ -173,7 +174,7 @@
 <td>目录主图</td>
 <td><code>I.logo</code>、<code>I.composerIcon</code></td>
 <td><code>icon</code></td>
-<td>OpenAI 送审前须有主图，Codex 格式两项均必需。Claude 建议显式声明。模板共用 <code>./assets/logo.png</code>，仅把图片放进包内无法代替引用。</td>
+<td>OpenAI 送审前须有主图，Codex 格式两项均必需。本模板的 OpenAI 和 Codex 使用 <code>./assets/logo.png</code>，Claude 的 <code>icon</code> 使用 <code>./.claude-plugin/icon.png</code>。两个路径都从插件根目录计算。</td>
 </tr>
 <tr>
 <td>深色图</td>
@@ -183,6 +184,7 @@
 </tr>
 </tbody>
 </table></div>
+<p><strong>更换主图</strong>　在 <code>plugins/patsnap-ip/</code> 下替换 <code>assets/logo.png</code>，执行 <code>cp assets/logo.png .claude-plugin/icon.png</code> 同步副本。使用 Claude 推荐路径可避免 <code>ICON_PLACED_ELSEWHERE</code> 提示。OpenAI ZIP 只包含 OpenAI 引用的图标。</p>
 <p>字段依据见 <a href="https://developers.openai.com/plugins/deploy/submission#listing-metadata">OpenAI 送审字段与图标</a> 和 <a href="https://code.claude.com/docs/en/plugins/manifest-reference#directory-listing-fields">Claude 目录专用字段</a>。Claude Code 运行时忽略目录专用字段。低于 2.1.281 的验证器可能提示未知字段，先核对版本再决定是否修改。</p>
 <h3>插件文档与技能</h3>
 <ul>
@@ -545,7 +547,7 @@ Novelty and FTO workflows can run bundled Python scripts for evidence checks, re
 <p><a href="https://github.com/yuhenan-patsnap/plugin-publishing-template/blob/main/plugins/patsnap-ip/.claude-plugin/plugin.json">plugins/patsnap-ip/.claude-plugin/plugin.json</a></p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;patsnap-ip-plugin&quot;,
-  &quot;icon&quot;: &quot;./assets/logo.png&quot;,
+  &quot;icon&quot;: &quot;./.claude-plugin/icon.png&quot;,
   &quot;displayName&quot;: &quot;Patsnap IP Plugin&quot;,
   &quot;version&quot;: &quot;1.0.3&quot;,
   &quot;description&quot;: &quot;Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.&quot;,

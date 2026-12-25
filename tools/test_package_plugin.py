@@ -44,6 +44,21 @@ class PackageTests(unittest.TestCase):
             self.assertNotIn("headers", server)
             self.assertEqual(server["extensions"]["com.openai"]["auth"]["type"], "oauth")
 
+    def test_claude_directory_icon_matches_the_openai_logo(self):
+        ref = self.read(".claude-plugin/plugin.json")["icon"]
+        self.assertEqual(ref, "./.claude-plugin/icon.png")
+        _, payload, _ = build(self.plugin)
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            ui = json.loads(archive.read("plugin.json"))["extensions"]["com.openai"]["interface"]
+            self.assertEqual(ui["logo"], "./assets/logo.png")
+            self.assertEqual((self.plugin / ref).read_bytes(), archive.read(ui["logo"][2:]))
+            self.assertNotIn(ref[2:], archive.namelist())
+
+    def test_missing_claude_directory_icon(self):
+        (self.plugin / ".claude-plugin/icon.png").unlink(missing_ok=True)
+        with self.assertRaisesRegex(ValueError, r"\.claude-plugin/icon\.png"):
+            build(self.plugin)
+
     def test_listing_override_only_affects_the_archive(self):
         original = self.read("plugin.json")
         with self.assertRaisesRegex(ValueError, "version"):
