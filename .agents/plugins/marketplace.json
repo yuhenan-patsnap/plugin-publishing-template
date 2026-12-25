@@ -1,0 +1,21 @@
+{
+  "name": "plugin-publishing-examples",
+  "interface": {
+    "displayName": "Plugin publishing examples"
+  },
+  "plugins": [
+    {
+      "name": "patsnap-ip-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/patsnap-ip"
+      },
+      "description": "Patent search, analytics and IP intelligence in your AI assistant, for prior art, FTO, landscapes and more. Every finding traceable to its source.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
